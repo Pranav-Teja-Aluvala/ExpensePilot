@@ -14,12 +14,15 @@ export class ParserBase {
     const subject = (emailSubject || '').toLowerCase();
 
     return this.senderPatterns.some(p => {
-      const isRegex = p instanceof RegExp;
-      return isRegex
-        ? (p.test(from) || p.test(subject))
-        : (from.includes(p) || subject.includes(p));
+        if (p instanceof RegExp) {
+            // Use a fresh regex to avoid global/sticky lastIndex issues.
+            const regex = new RegExp(p.source, p.flags);
+            return regex.test(from) || regex.test(subject);
+        }
+
+        return from.includes(p) || subject.includes(p);
     });
-  }
+}
 
   parse(emailBody, emailSubject, emailDate) {
     throw new Error('parse() must be implemented by subclass');
