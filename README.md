@@ -5,3 +5,13 @@
   <a href="docs/architecture.md#run-locally"><img src="docs/buttons/setup.svg" width="141" height="38" alt="Try the demo"></a>
   <a href="docs/architecture.md"><img src="docs/buttons/architecture.svg" width="181" height="38" alt="View architecture"></a>
 </p>
+
+## Contributing
+
+Contributions are welcome!
+
+1. Fork this repository.
+2. Create a new feature branch.
+3. Make your changes.
+4. Test your changes.
+5. Submit a pull request describing your contribution.
