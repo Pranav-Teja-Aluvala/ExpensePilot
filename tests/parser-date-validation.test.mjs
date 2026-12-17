@@ -55,3 +55,10 @@ test('rejects February 29 in a non-leap year', () => {
     fallback
   );
 });
+
+test('rejects invalid month', () => {
+  assert.equal(
+    parser.parseIndianDate('15/13/2025', fallback),
+    fallback
+  );
+});
