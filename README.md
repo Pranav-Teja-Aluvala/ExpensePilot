@@ -8,7 +8,7 @@
 
 ## Contributing
 
-Contributions are welcome!
+Contributions are welcome! 
 
 1. Fork this repository.
 2. Create a new feature branch.
