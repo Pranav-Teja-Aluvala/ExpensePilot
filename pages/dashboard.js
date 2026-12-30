@@ -11,9 +11,16 @@ import { mountLayout } from "./_layout.js";
     document.getElementById("subLine").textContent =
       `${new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" })} · ${s.count} transactions`;
 
+    const now = new Date();
+    const previous = monthStats(txs, new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    function change(current, prior) {
+      if (!prior) return { delta: "No prior-month baseline", cls: "" };
+      const percent = Math.round(100 * (current - prior) / prior);
+      return { delta: `${percent > 0 ? "+" : ""}${percent}% vs last month`, cls: "" };
+    }
     const cards = [
-      { label: "Spent this month", value: s.spent, icon: "💸", delta: "-8% vs last", cls: "delta-down" },
-      { label: "Income", value: s.income, icon: "💰", delta: "+2% vs last", cls: "delta-up" },
+      { label: "Spent this month", value: s.spent, icon: "💸", ...change(s.spent, previous.spent) },
+      { label: "Income", value: s.income, icon: "💰", ...change(s.income, previous.income) },
       { label: "Savings", value: s.savings, icon: "🏦", delta: s.savings >= 0 ? "On track" : "Overspent", cls: s.savings >= 0 ? "delta-up" : "delta-down" },
       { label: "Largest expense", value: s.largest ? s.largest.amount : 0, icon: "🔥", delta: s.largest ? s.largest.merchant : "—", cls: "delta-down" },
     ];

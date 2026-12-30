@@ -58,9 +58,9 @@ Gmail import needs a compatible OAuth configuration. Parser coverage depends on 
 
 ## Current limits
 
-- Several dashboard comparisons and insight messages are placeholders.
-- Ollama integration is not implemented. The insights page currently combines calculated summaries with fixed text.
-- Tests cover an SBI debit alert, CSV round-tripping, and CSV validation.
+- Dashboard spending and income compare against the previous calendar month. A missing baseline is labeled.
+- Ollama integration is not implemented. The insights page uses spending, category totals and monthly savings.
+- Synthetic tests exercise all six bank parsers, repeated imports, a refund credit, a balance-before-debit alert, CSV round-tripping and CSV validation.
 
 Transactions are stored locally. Gmail import makes requests to Google's services; this is not an offline-only application. No separate application backend is included.
 

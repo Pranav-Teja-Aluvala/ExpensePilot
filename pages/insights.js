@@ -16,11 +16,8 @@ import { mountLayout } from "./_layout.js";
 
     const items = [
       { icon: "🍔", title: top ? `${top[0]} is your biggest spend` : "No expenses yet", body: top ? `You've spent ${inr(top[1])} on ${top[0]} this month — that's ${Math.round((top[1] / s.spent) * 100)}% of total spending.` : "Add transactions to see insights." },
-      { icon: pct >= 0 ? "📈" : "📉", title: `Spending is ${pct >= 0 ? "up" : "down"} ${Math.abs(pct)}% vs last month`, body: `You spent ${inr(cur)} this month compared to ${inr(prev)} last month.` },
-      { icon: "🚗", title: "Transportation looks stable", body: `Average weekly transport spend is holding steady. Consider a monthly pass if you commute daily.` },
+      { icon: pct >= 0 ? "📈" : "📉", title: prev === 0 ? "No prior spending baseline" : `Spending is ${pct >= 0 ? "up" : "down"} ${Math.abs(pct)}% vs last month`, body: `You spent ${inr(cur)} this month compared to ${inr(prev)} last month.` },
       { icon: "💡", title: "Savings tip", body: s.savings >= 0 ? `You saved ${inr(s.savings)} so far. Automate a recurring transfer to a savings account.` : `You've overspent by ${inr(-s.savings)} this month. Review your top 3 categories.` },
-      { icon: "🛒", title: "Subscription check", body: "Recurring debits detected for Netflix, Spotify and Airtel. Cancel any you don't use." },
-      { icon: "✦", title: "Coming soon: Ollama-powered insights", body: "Run a local LLM to get natural-language explanations of your spending — 100% offline." },
     ];
 
     document.getElementById("insights").innerHTML = items.map((i) => `
