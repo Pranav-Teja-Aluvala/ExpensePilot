@@ -17,16 +17,31 @@
         <button class="btn btn-primary" id="refreshBtn">↻ Scan now</button>
       </div>
 
-      <div class="grid grid-4 stagger" id="stats"></div>
+      <div class="grid dashboard-grid stagger">
+        <div class="card pulse-card">
+          <div class="pulse-label">Spent this month</div>
+          <div class="pulse-value currency" id="pulseValue">₹0</div>
+          <div class="pulse-meta" id="pulseMeta"></div>
+        </div>
+        <div class="card budget-card" id="budgetCard"></div>
+      </div>
+
+      <div style="height:18px"></div>
+      <div class="forecast-strip" id="forecastStrip"></div>
 
       <div style="height:18px"></div>
       <div class="grid grid-2 stagger">
-        <div class="card">
-          <div class="section-title">Recent activity</div>
+        <div class="section-shell">
+          <div class="section-head">
+            <div class="section-title">Recent activity</div>
+            <a class="section-link" href="transactions.html">View all →</a>
+          </div>
           <div id="recent"></div>
         </div>
-        <div class="card">
-          <div class="section-title">Spending by category</div>
+        <div class="card" style="padding:18px">
+          <div class="section-head">
+            <div class="section-title">Spending by category</div>
+          </div>
           <div class="chart-wrap"><canvas id="catChart"></canvas></div>
         </div>
       </div>

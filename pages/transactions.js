@@ -1,11 +1,48 @@
 import { mountLayout } from "./_layout.js";
-    import { get, KEYS } from "../utils/storage.js";
+    import { get, set, KEYS } from "../utils/storage.js";
     import { CATEGORIES } from "../utils/categorize.js";
     import { inr, fmtDate } from "../utils/format.js";
 
     await mountLayout("transactions");
 
     const txs = (await get(KEYS.TRANSACTIONS, [])) || [];
+
+    const categorySelect = document.getElementById("txCategory");
+    CATEGORIES.forEach((c) => categorySelect.insertAdjacentHTML("beforeend", `<option>${c}</option>`));
+    const dialog = document.getElementById("transactionDialog");
+    document.getElementById("addTransaction").onclick = () => {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById("txDate").value = now.toISOString().slice(0, 16);
+      dialog.showModal();
+    };
+    document.getElementById("closeDialog").onclick = () => dialog.close();
+    document.getElementById("transactionForm").onsubmit = async (event) => {
+      event.preventDefault();
+      const merchant = document.getElementById("txMerchant").value.trim();
+      const amount = Number(document.getElementById("txAmount").value);
+      const type = document.getElementById("txType").value;
+      const date = new Date(document.getElementById("txDate").value).toISOString();
+      const category = document.getElementById("txCategory").value;
+      const bank = document.getElementById("txBank").value.trim() || "Manual";
+      const latest = txs[0];
+      const balance = (latest?.balance || 0) + (type === "Credit" ? amount : -amount);
+      txs.unshift({
+        id: `manual-${Date.now()}`,
+        date,
+        amount,
+        type,
+        merchant,
+        bank,
+        balance,
+        category,
+      });
+      txs.sort((a, b) => new Date(b.date) - new Date(a.date));
+      await set(KEYS.TRANSACTIONS, txs);
+      dialog.close();
+      event.target.reset();
+      location.reload();
+    };
     const banks = [...new Set(txs.map((t) => t.bank))];
 
     const catSel = document.getElementById("fCat");
