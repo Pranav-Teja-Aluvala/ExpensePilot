@@ -13,5 +13,5 @@ Contributions are welcome!
 1. Fork this repository.
 2. Create a new feature branch.
 3. Make your changes.
-4. Test your changes.
+4. Test your changes. See the [tests](tests/) directory for existing tests.
 5. Submit a pull request describing your contribution.
