@@ -4,6 +4,8 @@ export const KEYS = {
   SETTINGS: "ep_settings",
   GMAIL_CONNECTED: "ep_gmail_connected",
   LAST_SCAN: "ep_last_scan",
+  SAVINGS_GOAL: "ep_savings_goal",
+  GOALS: "ep_goals",
 };
 
 const isExt = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS = {
   theme: "dark",
   scanFrequency: 30, // minutes
   monthlyBudget: 50000,
+  savingsGoal: 15000,
   supportedBanks: ["SBI", "HDFC", "ICICI", "Axis", "Kotak", "Union Bank"],
 };
 

@@ -2,6 +2,8 @@ import { mountLayout } from "./_layout.js";
     import { get, KEYS } from "../utils/storage.js";
     import { monthStats, byCategory } from "../utils/stats.js";
     import { inr, fmtDate, animateNumber } from "../utils/format.js";
+    import { AnalyticsEngine } from "../utils/analyticsEngine.js";
+    import { getSettings } from "../utils/storage.js";
 
     await mountLayout("dashboard");
 
@@ -18,39 +20,50 @@ import { mountLayout } from "./_layout.js";
       const percent = Math.round(100 * (current - prior) / prior);
       return { delta: `${percent > 0 ? "+" : ""}${percent}% vs last month`, cls: "" };
     }
-    const cards = [
-      { label: "Spent this month", value: s.spent, icon: "💸", ...change(s.spent, previous.spent) },
-      { label: "Income", value: s.income, icon: "💰", ...change(s.income, previous.income) },
-      { label: "Savings", value: s.savings, icon: "🏦", delta: s.savings >= 0 ? "On track" : "Overspent", cls: s.savings >= 0 ? "delta-up" : "delta-down" },
-      { label: "Largest expense", value: s.largest ? s.largest.amount : 0, icon: "🔥", delta: s.largest ? s.largest.merchant : "—", cls: "delta-down" },
-    ];
-    const statsEl = document.getElementById("stats");
-    statsEl.innerHTML = cards.map((c, i) => `
-      <div class="card">
-        <div class="card-row">
+    const spentChange = change(s.spent, previous.spent);
+    animateNumber(document.getElementById("pulseValue"), s.spent, 900, (v) => inr(v));
+    document.getElementById("pulseMeta").innerHTML =
+      `<strong>${s.savings >= 0 ? "₹" : "−₹"}${Math.abs(s.savings).toLocaleString("en-IN")}</strong>
+       ${s.savings >= 0 ? "saved" : "over income"} · ${spentChange.delta}`;
+
+    const settings = await getSettings();
+    const engine = new AnalyticsEngine(txs, settings);
+    const budget = engine.getBudgetProgress();
+    const progressClass = budget.percentUsed >= 100 ? "danger" : budget.percentUsed >= 80 ? "warning" : "";
+    document.getElementById("budgetCard").innerHTML = `
+      <div>
+        <div class="budget-label">Monthly budget</div>
+        <div class="budget-row">
           <div>
-            <div class="stat-label">${c.label}</div>
-            <div class="stat-value currency" id="sv-${i}">₹0</div>
-            <div class="stat-delta ${c.cls}">${c.delta}</div>
+            <div class="budget-used currency">${inr(budget.spent)}</div>
+            <div class="budget-limit">of ${inr(budget.budget)}</div>
           </div>
-          <div class="stat-icon">${c.icon}</div>
+          <div class="budget-percent">${budget.percentUsed}% used</div>
         </div>
-      </div>`).join("");
-    cards.forEach((c, i) => animateNumber(document.getElementById(`sv-${i}`), c.value, 900, (v) => inr(v)));
+        <div class="progress-track"><div class="progress-fill ${progressClass}" style="width:${Math.min(100, budget.percentUsed)}%"></div></div>
+      </div>
+      <div class="budget-foot">
+        <span>${budget.remaining >= 0 ? `${inr(budget.remaining)} left` : `${inr(-budget.remaining)} over`}</span>
+        <span>${budget.daysLeft} days left</span>
+      </div>
+    `;
+
+    document.getElementById("forecastStrip").innerHTML = `
+      <div class="forecast-item"><span>Projected month</span><strong class="currency">${inr(budget.projectedTotal)}</strong></div>
+      <div class="forecast-item"><span>Daily pace</span><strong class="currency">${inr(engine.getAverageDailySpend())}</strong></div>
+      <div class="forecast-item"><span>Savings goal</span><strong class="currency">${inr(Math.max(0, s.savings))} / ${inr(settings.savingsGoal)}</strong></div>
+    `;
 
     // Recent
     const recent = txs.slice(0, 6);
     document.getElementById("recent").innerHTML = recent.length ? recent.map((t) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
-        <div class="stat-icon" style="width:36px;height:36px;font-size:14px">${t.merchant[0]}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.merchant}</div>
-          <div style="color:var(--text-mute);font-size:12px">${fmtDate(t.date)} · ${t.bank}</div>
+      <div class="activity-row">
+        <div class="merchant-mark">${t.merchant[0] || "?"}</div>
+        <div>
+          <div class="merchant-name">${t.merchant}</div>
+          <div class="merchant-meta">${fmtDate(t.date)} · ${t.category} · ${t.bank}</div>
         </div>
-        <div style="text-align:right">
-          <div class="currency" style="font-weight:600;color:${t.type === "Credit" ? "var(--success)" : "var(--text)"}">${t.type === "Credit" ? "+" : "-"}${inr(t.amount)}</div>
-          <div class="pill pill-cat" style="margin-top:2px">${t.category}</div>
-        </div>
+        <div class="activity-amount ${t.type === "Credit" ? "credit" : ""}">${t.type === "Credit" ? "+" : "-"}${inr(t.amount)}</div>
       </div>
     `).join("") : `<div class="empty"><h3>No transactions yet</h3><p>Connect Gmail or import a demo dataset.</p></div>`;
 

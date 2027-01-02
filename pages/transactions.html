@@ -14,6 +14,7 @@
           <div class="page-title">Transactions</div>
           <div class="page-sub" id="countLine">—</div>
         </div>
+        <button class="btn btn-primary" id="addTransaction">＋ Add transaction</button>
       </div>
 
       <div class="toolbar">
@@ -46,6 +47,46 @@
           </div>
         </div>
       </div>
+
+      <dialog class="dialog" id="transactionDialog">
+        <div class="dialog-head">
+          <h3>New transaction</h3>
+          <button class="dialog-close" id="closeDialog" aria-label="Close">×</button>
+        </div>
+        <form class="dialog-body" id="transactionForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="txMerchant">Merchant</label>
+              <input class="input" id="txMerchant" required placeholder="e.g. Swiggy" />
+            </div>
+            <div class="form-field">
+              <label for="txAmount">Amount</label>
+              <input class="input" id="txAmount" type="number" min="1" required placeholder="500" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="txType">Type</label>
+              <select id="txType"><option>Debit</option><option>Credit</option></select>
+            </div>
+            <div class="form-field">
+              <label for="txDate">Date</label>
+              <input class="input" id="txDate" type="datetime-local" required />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="txCategory">Category</label>
+              <select id="txCategory"></select>
+            </div>
+            <div class="form-field">
+              <label for="txBank">Account</label>
+              <input class="input" id="txBank" value="Manual" />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save transaction</button>
+        </form>
+      </dialog>
     </main>
   </div>
 

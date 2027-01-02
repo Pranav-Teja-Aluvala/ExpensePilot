@@ -44,6 +44,10 @@ import { mountLayout } from "./_layout.js";
     budget.value = settings.monthlyBudget;
     budget.onchange = async () => { await saveSettings({ monthlyBudget: +budget.value }); };
 
+    const savingsGoal = document.getElementById("savingsGoal");
+    savingsGoal.value = settings.savingsGoal;
+    savingsGoal.onchange = async () => { await saveSettings({ savingsGoal: +savingsGoal.value }); };
+
     // Theme
     const themeToggle = document.getElementById("themeToggle");
     themeToggle.checked = settings.theme === "dark";
